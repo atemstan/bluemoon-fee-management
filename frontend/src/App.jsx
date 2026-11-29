@@ -2,9 +2,11 @@ import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "./auth/AuthContext";
 import ProtectedRoute from "./components/ProtectedRoute";
+import Layout from "./components/Layout";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import ProfilePage from "./pages/ProfilePage";
+import ModulePlaceholder from "./pages/ModulePlaceholder";
 
 export default function App() {
   return (
@@ -13,14 +15,24 @@ export default function App() {
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
+
+          {/* Everything below requires login and is shown inside the shared layout (sidebar + header). */}
           <Route
-            path="/profile"
             element={
               <ProtectedRoute>
-                <ProfilePage />
+                <Layout />
               </ProtectedRoute>
             }
-          />
+          >
+            <Route path="/profile" element={<ProfilePage />} />
+
+            {/* Replace each placeholder with your real page; keep the path. */}
+            <Route path="/residents" element={<ModulePlaceholder title="Residents & Apartments" owner="Member 2" />} />
+            <Route path="/fees" element={<ModulePlaceholder title="Fees & Collection" owner="Member 3" />} />
+            <Route path="/statistics" element={<ModulePlaceholder title="Statistics" owner="Member 4" />} />
+            <Route path="/extras" element={<ModulePlaceholder title="Parking & Utilities (v2.0)" owner="Member 5" />} />
+          </Route>
+
           <Route path="*" element={<Navigate to="/profile" replace />} />
         </Routes>
       </BrowserRouter>

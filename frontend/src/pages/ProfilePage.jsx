@@ -4,7 +4,7 @@ import { authApi } from "../api/authApi";
 import { useAuth } from "../auth/AuthContext";
 
 export default function ProfilePage() {
-  const { user, setUser, logout } = useAuth();
+  const { user, setUser } = useAuth();
   const [profile, setProfile] = useState({ fullName: "", email: "", phone: "" });
   const [passwords, setPasswords] = useState({ currentPassword: "", newPassword: "" });
   const [message, setMessage] = useState("");
@@ -47,10 +47,9 @@ export default function ProfilePage() {
   };
 
   return (
-    <div style={{ maxWidth: 480, margin: "32px auto" }}>
+    <div style={{ maxWidth: 480 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <h2>Account & Profile ({user?.username})</h2>
-        <button onClick={logout}>Logout</button>
       </div>
       {message && <p style={{ color: "green" }}>{message}</p>}
       {error && <p style={{ color: "crimson" }}>{error}</p>}
