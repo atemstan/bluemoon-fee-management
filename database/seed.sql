@@ -1,0 +1,30 @@
+USE bluemoon_db;
+
+-- Password for sample users below is: Admin@123
+INSERT INTO users (username, password_hash, full_name, email, phone, role) VALUES
+('admin', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'Nguyen Van An', 'bqt.bluemoon@example.com', '0912345678', 'BQT_ADMIN'),
+('thukyc1', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'Tran Thi Binh', 'binh.bqt@example.com', '0987654321', 'BQT_MEMBER');
+
+INSERT INTO apartments (room_code, floor_number, area_m2, apartment_type, owner_name) VALUES
+('P0501', 5, 75.00, 'RESIDENTIAL', 'Le Minh Cuong'),
+('P0502', 5, 85.50, 'RESIDENTIAL', 'Pham Thu Dung'),
+('K0101', 1, 45.00, 'KIOT', 'Hoang Van Em');
+
+INSERT INTO households (apartment_id, head_of_household, phone, move_in_date) VALUES
+(1, 'Le Minh Cuong', '0901112233', '2023-08-15'),
+(2, 'Pham Thu Dung', '0904445566', '2023-09-01');
+
+INSERT INTO residents (household_id, full_name, id_number, date_of_birth, residency_status, note) VALUES
+(1, 'Le Minh Cuong', '001090000001', '1990-05-12', 'THUONG_TRU', 'Chu ho'),
+(1, 'Nguyen Thi Hoa', '001192000002', '1992-11-20', 'TAM_TRU', 'Vo chu ho'),
+(2, 'Pham Thu Dung', '001188000003', '1988-03-04', 'THUONG_TRU', 'Chu ho');
+
+INSERT INTO fee_items (name, category, billing_type, unit_price, billing_cycle, description, created_by) VALUES
+('Phi dich vu chung cu thang 11/2026', 'SERVICE', 'MANDATORY_AREA', 10000.00, '2026-11', 'Phi dich vu tinh theo dien tich m2', 1),
+('Phi quan ly chung cu thang 11/2026', 'MANAGEMENT', 'MANDATORY_AREA', 7000.00, '2026-11', 'Phi quan ly 7.000d/m2', 1),
+('Quy vi nguoi ngheo dot 2/2026', 'CONTRIBUTION', 'VOLUNTARY', 0.00, '2026-Q4', 'Khoan dong gop tu nguyen', 1);
+
+INSERT INTO fee_collections (fee_item_id, household_id, amount_due, amount_paid, status, paid_at, collected_by) VALUES
+(1, 1, 750000.00, 750000.00, 'PAID', '2026-11-10 09:30:00', 1),
+(1, 2, 855000.00, 0.00, 'UNPAID', NULL, NULL),
+(3, 1, 200000.00, 200000.00, 'PAID', '2026-11-12 14:15:00', 2);

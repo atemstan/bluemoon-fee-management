@@ -1,0 +1,71 @@
+CREATE DATABASE IF NOT EXISTS bluemoon_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE bluemoon_db;
+
+CREATE TABLE IF NOT EXISTS users (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(50) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    full_name VARCHAR(100) NOT NULL,
+    email VARCHAR(120) UNIQUE,
+    phone VARCHAR(20),
+    role VARCHAR(30) NOT NULL DEFAULT 'BQT_MEMBER',
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS apartments (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    room_code VARCHAR(20) NOT NULL UNIQUE,
+    floor_number INT NOT NULL,
+    area_m2 DECIMAL(8,2) NOT NULL,
+    apartment_type VARCHAR(30) NOT NULL DEFAULT 'RESIDENTIAL',
+    owner_name VARCHAR(100)
+);
+
+CREATE TABLE IF NOT EXISTS households (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    apartment_id BIGINT NOT NULL,
+    head_of_household VARCHAR(100) NOT NULL,
+    phone VARCHAR(20),
+    move_in_date DATE,
+    CONSTRAINT fk_household_apartment FOREIGN KEY (apartment_id) REFERENCES apartments(id)
+);
+
+CREATE TABLE IF NOT EXISTS residents (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    household_id BIGINT NOT NULL,
+    full_name VARCHAR(100) NOT NULL,
+    id_number VARCHAR(20),
+    date_of_birth DATE,
+    residency_status VARCHAR(30) NOT NULL DEFAULT 'THUONG_TRU',
+    note VARCHAR(255),
+    CONSTRAINT fk_resident_household FOREIGN KEY (household_id) REFERENCES households(id)
+);
+
+CREATE TABLE IF NOT EXISTS fee_items (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(120) NOT NULL,
+    category VARCHAR(30) NOT NULL,
+    billing_type VARCHAR(30) NOT NULL,
+    unit_price DECIMAL(12,2) NOT NULL DEFAULT 0,
+    billing_cycle VARCHAR(30),
+    description VARCHAR(255),
+    created_by BIGINT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_fee_creator FOREIGN KEY (created_by) REFERENCES users(id)
+);
+
+CREATE TABLE IF NOT EXISTS fee_collections (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    fee_item_id BIGINT NOT NULL,
+    household_id BIGINT NOT NULL,
+    amount_due DECIMAL(12,2) NOT NULL,
+    amount_paid DECIMAL(12,2) NOT NULL DEFAULT 0,
+    status VARCHAR(20) NOT NULL DEFAULT 'UNPAID',
+    paid_at TIMESTAMP NULL,
+    collected_by BIGINT,
+    CONSTRAINT fk_collection_fee FOREIGN KEY (fee_item_id) REFERENCES fee_items(id),
+    CONSTRAINT fk_collection_household FOREIGN KEY (household_id) REFERENCES households(id),
+    CONSTRAINT fk_collection_collector FOREIGN KEY (collected_by) REFERENCES users(id)
+);
