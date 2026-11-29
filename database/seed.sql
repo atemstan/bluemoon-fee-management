@@ -2,8 +2,8 @@ USE bluemoon_db;
 
 -- Password for sample users below is: Admin@123
 INSERT INTO users (username, password_hash, full_name, email, phone, role) VALUES
-('admin', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'Nguyen Van An', 'bqt.bluemoon@example.com', '0912345678', 'BQT_ADMIN'),
-('thukyc1', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'Tran Thi Binh', 'binh.bqt@example.com', '0987654321', 'BQT_MEMBER');
+('admin', '$2a$10$cDLUNeIR.yH6roITV6zKkumL9kMkQFFA2/wSP3otZwF8rmfSNr4R6', 'Nguyen Van An', 'bqt.bluemoon@example.com', '0912345678', 'BQT_ADMIN'),
+('thukyc1', '$2a$10$cDLUNeIR.yH6roITV6zKkumL9kMkQFFA2/wSP3otZwF8rmfSNr4R6', 'Tran Thi Binh', 'binh.bqt@example.com', '0987654321', 'BQT_MEMBER');
 
 INSERT INTO apartments (room_code, floor_number, area_m2, apartment_type, owner_name) VALUES
 ('P0501', 5, 75.00, 'RESIDENTIAL', 'Le Minh Cuong'),
