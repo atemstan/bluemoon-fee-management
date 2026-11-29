@@ -1,25 +1,139 @@
 # BlueMoon Apartment Fee & Resident Management
 
-Web application built with **Spring Boot**, **ReactJS**, and **MySQL** for the BlueMoon Apartment Management Board.
+A web application that helps the management board of the BlueMoon apartment building keep track of residents, define the fees households owe, record payments and see where collection stands. It replaces the paper ledgers and Excel sheets the board uses today.
 
-## 1. Database Setup
-1. Start MySQL Server.
-2. Run `database/schema.sql`, then run `database/seed.sql`.
+Built as a course project for *Introduction to Software Engineering*.
 
-## 2. Backend Setup (`backend/`)
-1. Copy `src/main/resources/application.properties.example` to `src/main/resources/application-local.properties` and set your MySQL credentials.
-2. Run with the local profile:
-   ```bash
-   ./mvnw spring-boot:run -Dspring-boot.run.profiles=local
-   ```
+## Features
 
-## 3. Frontend Setup (`frontend/`)
-1. Install dependencies and start the dev server:
-   ```bash
-   npm install
-   npm run dev
-   ```
+**Version 1.0**
+- **Accounts:** register, sign in, edit your profile and change your password. All other features require a signed-in account.
+- **Apartments and residents:** apartments, households and their members, plus residency changes such as temporary stay and temporary absence.
+- **Fee management:** create fees, either mandatory and based on apartment area (service fee, management fee) or voluntary contributions (charity and community funds).
+- **Fee collection:** record payments per household and view payment history.
+- **Search and statistics:** look up households, residents and payments, and see summaries of collected and outstanding amounts.
 
-## 4. Sample Login Account
-* **Username:** `admin`
-* **Password:** `Admin@123`
+**Planned for version 2.0**
+- Parking fees per registered vehicle (motorbike 70,000 VND, car 1,200,000 VND per month).
+- Electricity, water and internet fees collected on behalf of the providers.
+
+## Tech stack
+
+| Layer | Technology |
+|---|---|
+| Backend | Java 21, Spring Boot 4, Spring Security, Spring Data JPA |
+| Authentication | JWT (stateless) |
+| Frontend | React 18, React Router, Axios, Vite |
+| Database | MySQL 8 |
+
+## Getting started
+
+### Requirements
+- [Git](https://git-scm.com/)
+- [JDK 21](https://adoptium.net/)
+- [Node.js 18+](https://nodejs.org/) (20 LTS recommended)
+- [MySQL 8](https://dev.mysql.com/downloads/mysql/)
+
+Maven is not required; the included Maven wrapper downloads it on first run.
+
+### 1. Clone the repository
+```bash
+git clone https://github.com/<ORG_OR_USER>/<REPO_NAME>.git
+cd <REPO_NAME>
+```
+
+### 2. Create the database
+Start MySQL, then load the schema and the sample data:
+```bash
+mysql -u root -p < database/schema.sql
+mysql -u root -p < database/seed.sql
+```
+
+### 3. Configure and start the backend
+Copy the example configuration and fill in your own MySQL password and a random JWT secret of at least 32 characters:
+
+```bash
+# macOS / Linux / Git Bash
+cp backend/src/main/resources/application.properties.example \
+   backend/src/main/resources/application-local.properties
+```
+```powershell
+# Windows PowerShell
+copy backend\src\main\resources\application.properties.example backend\src\main\resources\application-local.properties
+```
+
+Then run:
+```bash
+cd backend
+./mvnw spring-boot:run -Dspring-boot.run.profiles=local      # Windows: .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=local"
+```
+The API is now available at `http://localhost:8080`. The `application-local.properties` file holds secrets and is git-ignored, so never commit it.
+
+### 4. Start the frontend
+In a second terminal:
+```bash
+cd frontend
+npm install
+npm run dev
+```
+Open `http://localhost:5173` and sign in with the sample account:
+
+| Username | Password |
+|---|---|
+| `admin` | `Admin@123` |
+
+To point the frontend at a different API address, create `frontend/.env.local` with `VITE_API_BASE_URL=http://host:port/api/v1`.
+
+## Project structure
+
+```
+.
+├── backend/     Spring Boot REST API (controller / service / repository / entity / dto)
+├── frontend/    React single-page application
+├── database/    schema.sql (tables) and seed.sql (sample data)
+└── docs/        project documents
+```
+
+## API overview
+
+Base URL: `http://localhost:8080/api/v1`. Protected endpoints expect the header `Authorization: Bearer <token>`.
+
+| Method | Path | Auth | Description |
+|---|---|---|---|
+| POST | `/auth/register` | no | Create an account |
+| POST | `/auth/login` | no | Sign in and receive a token |
+| GET | `/auth/me` | yes | Current user's profile |
+| PUT | `/auth/profile` | yes | Update profile |
+| PUT | `/auth/change-password` | yes | Change password |
+
+Endpoints for the other modules are added under the same base URL as they are built.
+
+## Contributing
+
+1. Branch from `develop`: `git checkout -b feature/<module>-<short-name>`.
+2. Commit with a clear prefix (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`).
+3. Push and open a Pull Request into `develop`. Another team member reviews it before it is merged.
+4. `main` holds the stable version; nobody pushes to it or to `develop` directly.
+
+Keep schema changes in `database/schema.sql`. The backend validates tables against the entities at startup, so after someone changes the schema everyone resets their local database:
+```bash
+mysql -u root -p -e "DROP DATABASE IF EXISTS bluemoon_db;"
+mysql -u root -p < database/schema.sql
+mysql -u root -p < database/seed.sql
+```
+
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| `Access denied for user` | Check the MySQL username and password in `application-local.properties`. |
+| Backend fails with a schema validation error | Your database is out of date. Reset it as shown above. |
+| `Could not resolve placeholder 'app.jwt.secret'` | The backend was started without `-Dspring-boot.run.profiles=local`, or the local file is missing. |
+| Port 8080 already in use | Stop the other program, or change `server.port` in your local file and set `VITE_API_BASE_URL`. |
+| Wrong Java version | `java -version` must report 21. |
+| CORS error in the browser | Open the app at exactly `http://localhost:5173`. |
+| `./mvnw: Permission denied` | Run `chmod +x backend/mvnw`. |
+
+## Team
+
+BlueMoon project team: five members, each owning one module (accounts, residents, fee collection, statistics, v2.0 extensions and QA).
