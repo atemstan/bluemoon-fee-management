@@ -23,7 +23,7 @@ coverage/
 .pnp.js
 .eslintcache
 
-# Environment & local config files (never commit real secrets!)
+# Environment & local config files
 .env
 .env.local
 .env.*.local
