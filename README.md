@@ -9,7 +9,7 @@ Built as a course project for *Introduction to Software Engineering*.
 **Version 1.0**
 - **Accounts:** register, sign in, edit your profile and change your password. All other features require a signed-in account.
 - **Apartments and residents:** apartments, households and their members, plus residency changes such as temporary stay and temporary absence.
-- **Fee management:** create fees, either mandatory and based on apartment area (service fee, management fee) or voluntary contributions (charity and community funds).
+- **Fee management:** create fees, either mandatory and based on apartment area (service fee, management fee) or voluntary contributions (charity and community funds). Only administrators can create, edit or delete fees.
 - **Fee collection:** record payments per household and view payment history.
 - **Search and statistics:** look up households, residents and payments, and see summaries of collected and outstanding amounts.
 
@@ -49,6 +49,12 @@ mysql -u root -p < database/schema.sql
 mysql -u root -p < database/seed.sql
 ```
 
+On Windows PowerShell the `<` operator does not work. Run these from the project root instead (or use MySQL Workbench: *File > Open SQL Script*, run `schema.sql`, then `seed.sql`):
+```powershell
+cmd /c "mysql -u root -p < database\schema.sql"
+cmd /c "mysql -u root -p < database\seed.sql"
+```
+
 ### 3. Configure and start the backend
 Copy the example configuration and fill in your own MySQL password and a random JWT secret of at least 32 characters:
 
@@ -65,7 +71,12 @@ copy backend\src\main\resources\application.properties.example backend\src\main\
 Then run:
 ```bash
 cd backend
-./mvnw spring-boot:run -Dspring-boot.run.profiles=local      # Windows: .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=local"
+./mvnw spring-boot:run -Dspring-boot.run.profiles=local
+```
+```powershell
+# Windows PowerShell (the quotes are required)
+cd backend
+.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=local"
 ```
 The API is now available at `http://localhost:8080`. The `application-local.properties` file holds secrets and is git-ignored, so never commit it.
 
@@ -82,7 +93,15 @@ Open `http://localhost:5173` and sign in with the sample account:
 |---|---|
 | `admin` | `Admin@123` |
 
+Accounts created through the register page are regular members. Only `admin` (role `BQT_ADMIN`) can manage fee items.
+
 To point the frontend at a different API address, create `frontend/.env.local` with `VITE_API_BASE_URL=http://host:port/api/v1`.
+
+### 5. Run the tests (optional)
+```bash
+cd backend
+./mvnw test          # Windows: .\mvnw.cmd test
+```
 
 ## Project structure
 
@@ -91,7 +110,7 @@ To point the frontend at a different API address, create `frontend/.env.local` w
 ├── backend/     Spring Boot REST API (controller / service / repository / entity / dto)
 ├── frontend/    React single-page application
 ├── database/    schema.sql (tables) and seed.sql (sample data)
-└── docs/        project documents
+└── docs/        project documents (ARCHITECTURE.md has the architecture, conventions and ER diagram)
 ```
 
 ## API overview
@@ -115,12 +134,11 @@ Endpoints for the other modules are added under the same base URL as they are bu
 3. Push and open a Pull Request into `develop`. Another team member reviews it before it is merged.
 4. `main` holds the stable version; nobody pushes to it or to `develop` directly.
 
-Keep schema changes in `database/schema.sql`. The backend validates tables against the entities at startup, so after someone changes the schema everyone resets their local database:
-```bash
-mysql -u root -p -e "DROP DATABASE IF EXISTS bluemoon_db;"
-mysql -u root -p < database/schema.sql
-mysql -u root -p < database/seed.sql
+Keep schema changes in `database/schema.sql`. The backend validates tables against the entities at startup, so after someone changes the schema everyone resets their local database: drop the old one, then run `schema.sql` and `seed.sql` again as in step 2.
+```sql
+DROP DATABASE IF EXISTS bluemoon_db;
 ```
+Run that line in MySQL Workbench or in the `mysql -u root -p` prompt. Module conventions are described in `docs/ARCHITECTURE.md`.
 
 ## Troubleshooting
 
@@ -132,7 +150,10 @@ mysql -u root -p < database/seed.sql
 | Port 8080 already in use | Stop the other program, or change `server.port` in your local file and set `VITE_API_BASE_URL`. |
 | Wrong Java version | `java -version` must report 21. |
 | CORS error in the browser | Open the app at exactly `http://localhost:5173`. |
+| `Unable to find a single main class` | An old `AuthApplication.java` is left over. Delete `backend/src/main/java/com/bluemoon/auth/AuthApplication.java` (the entry point is `com.bluemoon.BluemoonApplication`) and run `mvnw clean`. |
 | `./mvnw: Permission denied` | Run `chmod +x backend/mvnw`. |
+| PowerShell: `Unknown lifecycle phase ".run.profiles=local"` | Quote the argument: `.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=local"`. |
+| PowerShell: `The '<' operator is reserved` | Use `cmd /c "mysql -u root -p < database\schema.sql"` or MySQL Workbench. |
 
 ## Team
 
